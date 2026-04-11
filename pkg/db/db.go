@@ -7,7 +7,6 @@ package db
 // installDb(): создание базы данных
 // getDbPath(): проверяет наличие пути, для создания файла БД в произвольном месте
 
-
 import (
 	"database/sql"
 	"errors"
@@ -48,12 +47,10 @@ func Init(dbfile string) {
 	defaultDbfile := dbfile // Сохраним стандартный путь
 	dbfile, err = getDbPath()
 	if err != nil {
-		fmt.Println(err, "using standart dbfile path", defaultDbfile)
 		log.Println(err, "using standart dbfile path", defaultDbfile)
 		dbfile = defaultDbfile // Не вышло не стандартным путем, берём по умолчанию
 	}
 	DB, err = sql.Open("sqlite", dbfile)
-	fmt.Printf("DB: Open database %s \n", dbfile)
 	log.Printf("DB: Open database %s \n", dbfile)
 	if err != nil {
 		err = fmt.Errorf("error open database %w", err)
@@ -65,7 +62,7 @@ func Init(dbfile string) {
 	}
 }
 
-// Проверка наличия файла db. 
+// Проверка наличия файла db.
 // True: файл базы данных уже есть на диске
 func checkDb(dbFile string) bool {
 	_, err := os.Stat(dbFile)
@@ -101,10 +98,9 @@ func getDbPath() (string, error) {
 	_, err := os.Stat(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return "", errors.New("dbfile path not exists")
-		} else {
-			return "", fmt.Errorf("error in access for dbfile path %s", dir)
+			return "", fmt.Errorf("dbfile path not exists %s\n", dir)
 		}
+		return "", fmt.Errorf("error in access for dbfile path %s: %w\n", dir, err)
 	}
 	return path, nil
 }

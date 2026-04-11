@@ -167,7 +167,9 @@ func openQuery(limit int, search string) (*sql.Rows, error) {
 	// Запрос без поисковой строки
 	if strings.Trim(search, " ") == "" {
 		return DB.Query("SELECT id,date,title,comment,repeat "+
-			"FROM scheduler LIMIT :limit",
+			"FROM scheduler "+
+			"ORDER BY date, title "+
+			"LIMIT :limit",
 			sql.Named("limit", limit))
 	}
 	// Try date
@@ -177,14 +179,18 @@ func openQuery(limit int, search string) (*sql.Rows, error) {
 		search = "%" + search + "%"
 		return DB.Query("SELECT id,date,title,comment,repeat "+
 			"FROM scheduler "+
-			"WHERE title like :search or comment like :search LIMIT :limit ",
+			"WHERE title like :search or comment like :search "+
+			"ORDER BY date, title "+
+			"LIMIT :limit",
 			sql.Named("limit", limit),
 			sql.Named("search", search))
 	}
 	// Запрос поиска по дате
 	return DB.Query("SELECT id,date,title,comment,repeat "+
 		"FROM scheduler "+
-		"WHERE date = :search LIMIT :limit",
+		"WHERE date = :search "+
+		"ORDER BY date, title "+
+		"LIMIT :limit",
 		sql.Named("limit", limit),
 		sql.Named("search", searchDate.Format("20060102")))
 }

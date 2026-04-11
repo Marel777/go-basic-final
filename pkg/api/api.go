@@ -32,13 +32,22 @@ func Init(mx *chi.Mux) {
 }
 
 // Вывод ошибки в json
-func jsonError(w http.ResponseWriter, err string, code int) {
-	log.Printf(err)
-	errMsg := map[string]string{"error": err}
+func jsonError(w http.ResponseWriter, errMessage string, code int) {
+	type errMsg struct {
+		Message string `json:"error"`
+	}
+	er := errMsg{errMessage}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(errMsg)
+	jsonData, err := json.Marshal(er)
+	if err != nil {
+		log.Printf("error on error serialization %s\n", err)
+		return
+	}
+	w.Write(jsonData)
+	log.Printf("http error: %s\n", errMessage)
+	// json.NewEncoder(w).Encode(errMsg)
 }
 
 // Запись ответа в json

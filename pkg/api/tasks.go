@@ -38,7 +38,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = json.Unmarshal(buf.Bytes(), &task); err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if len(task.Title) == 0 {
@@ -53,7 +53,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var id int64
 	id, err = db.AddTask(&task)
 	if err != nil {
-		jsonError(w, err.Error(), http.StatusBadRequest)
+		jsonError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 	res := map[string]string{"id": strconv.FormatInt(id, 10)}
@@ -100,7 +100,7 @@ func updTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err = json.Unmarshal(buf.Bytes(), &task); err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if len(strings.Trim(task.Title, " ")) == 0 {

@@ -1,13 +1,10 @@
-FROM ubuntu:latest
-RUN apt-get update && apt-get install -y \
-    sqlite3 \
-    libsqlite3-dev \
-    && rm -rf /var/lib/apt/lists/*
+FROM golang:1.26-alpine
+RUN apk add --no-cache sqlite
 WORKDIR /opt/scheduler
-COPY go-basic-final ./
-COPY web /opt/scheduler/web
-RUN mkdir /opt/scheduler/data
+COPY go.mod go.sum /opt/scheduler
+RUN go mod download
+COPY . /opt/scheduler
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /opt/scheduler/go-basic-final 
 EXPOSE 7540
 ENV TODO_DBFILE=/opt/scheduler/data/scheduler.db
 CMD ["/opt/scheduler/go-basic-final"]
-
