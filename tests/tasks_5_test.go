@@ -30,11 +30,10 @@ func getTasks(t *testing.T, search string) []map[string]string {
 		url += "?search=" + search
 	}
 	body, err := requestJSON(url, nil, http.MethodGet)
-	assert.NoError(t, err)
-
+	assert.NoError(t, err)	
 	var m map[string][]map[string]string
 	err = json.Unmarshal(body, &m)
-	assert.NoError(t, err)
+	assert.NoError(t, err)	
 	return m["tasks"]
 }
 
@@ -46,7 +45,7 @@ func TestTasks(t *testing.T) {
 	_, err := db.Exec("DELETE FROM scheduler")
 	assert.NoError(t, err)
 
-	tasks := getTasks(t, "")
+	tasks := getTasks(t, "")		
 	assert.NotNil(t, tasks)
 	assert.Empty(t, tasks)
 
@@ -70,7 +69,7 @@ func TestTasks(t *testing.T) {
 		comment: "",
 		repeat:  "d 30",
 	})
-	tasks = getTasks(t, "")
+	tasks = getTasks(t, "")	
 	assert.Equal(t, 3, len(tasks))
 
 	now = now.AddDate(0, 0, 2)
